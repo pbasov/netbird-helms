@@ -1,0 +1,38 @@
+{{- if .Values.signal.enabled -}}
+{{- if .Values.signal.gateway.enabled -}}
+{{- $fullName := printf "%s-signal" (include "netbird.fullname" .) -}}
+{{- $svcPort := .Values.signal.service.port -}}
+apiVersion: gateway.networking.k8s.io/v1
+kind: GRPCRoute
+metadata:
+  name: {{ $fullName }}
+  namespace: {{ include "netbird.namespace" . }}
+  labels:
+    {{- include "netbird.signal.labels" . | nindent 4 }}
+  {{- with .Values.signal.gateway.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  parentRefs:
+    {{- range .Values.signal.gateway.parentRefs }}
+    - name: {{ .name }}
+      {{- if .namespace }}
+      namespace: {{ .namespace }}
+      {{- end }}
+      {{- if .sectionName }}
+      sectionName: {{ .sectionName }}
+      {{- end }}
+    {{- end }}
+  {{- if .Values.signal.gateway.hostnames }}
+  hostnames:
+    {{- range .Values.signal.gateway.hostnames }}
+    - {{ . | quote }}
+    {{- end }}
+  {{- end }}
+  rules:
+    - backendRefs:
+        - name: {{ $fullName }}
+          port: {{ $svcPort }}
+{{- end }}
+{{- end }}

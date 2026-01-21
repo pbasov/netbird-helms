@@ -13,6 +13,54 @@ nameOverride: ""
 ##
 fullnameOverride: ""
 
+## @section Gateway API Configuration
+## Optional Gateway resource for standalone deployments.
+## When enabled, creates a Gateway resource that routes can attach to.
+## For shared gateway scenarios, leave disabled and configure parentRefs in each component.
+##
+gateway:
+  ## @param gateway.enabled Enable to create a Gateway resource for standalone deployments.
+  ##
+  enabled: false
+
+  ## @param gateway.name Name of the Gateway (defaults to release fullname).
+  ##
+  name: ""
+
+  ## @param gateway.gatewayClassName GatewayClass name (required if enabled) - e.g., "cilium", "nginx", "envoy-gateway".
+  ##
+  gatewayClassName: ""
+
+  ## @param gateway.annotations Annotations for the Gateway resource.
+  ##
+  annotations: {}
+
+  ## @param gateway.labels Additional labels for the Gateway resource.
+  ##
+  labels: {}
+
+  ## @param gateway.listeners Gateway listeners configuration.
+  ##
+  listeners: []
+  # - name: https
+  #   port: 443
+  #   protocol: HTTPS
+  #   hostname: "*.example.com"  # or specific hostname
+  #   tls:
+  #     mode: Terminate
+  #     certificateRefs:
+  #       - name: netbird-tls
+  #         # namespace: cert-namespace  # optional
+  #   allowedRoutes:
+  #     namespaces:
+  #       from: Same  # Same, All, or Selector
+  # - name: http
+  #   port: 80
+  #   protocol: HTTP
+  #   allowedRoutes:
+  #     namespaces:
+  #       from: Same
+
 ## @section NetBird Management
 
 management:
@@ -232,6 +280,52 @@ management:
     ##
     tls: []
 
+  ## @section management.gateway Gateway API HTTPRoute for management REST API
+  ##
+  gateway:
+    ## @param management.gateway.enabled Enable or disable Gateway API HTTPRoute for management.
+    ##
+    enabled: false
+
+    ## @param management.gateway.annotations Annotations for the HTTPRoute resource.
+    ##
+    annotations: {}
+
+    ## @param management.gateway.parentRefs Parent Gateway references for the HTTPRoute.
+    ##
+    parentRefs: []
+    # - name: my-gateway
+    #   namespace: gateway-namespace
+    #   sectionName: https
+
+    ## @param management.gateway.hostnames Hostnames for the HTTPRoute.
+    ##
+    hostnames: []
+    # - api.netbird.example.com
+
+  ## @section management.gatewayGrpc Gateway API GRPCRoute for management gRPC API
+  ##
+  gatewayGrpc:
+    ## @param management.gatewayGrpc.enabled Enable or disable Gateway API GRPCRoute for management gRPC.
+    ##
+    enabled: false
+
+    ## @param management.gatewayGrpc.annotations Annotations for the GRPCRoute resource.
+    ##
+    annotations: {}
+
+    ## @param management.gatewayGrpc.parentRefs Parent Gateway references for the GRPCRoute.
+    ##
+    parentRefs: []
+    # - name: my-gateway
+    #   namespace: gateway-namespace
+    #   sectionName: https
+
+    ## @param management.gatewayGrpc.hostnames Hostnames for the GRPCRoute.
+    ##
+    hostnames: []
+    # - api.netbird.example.com
+
   ## @param management.resources Resource requests and limits for the management pod.
   ##
   resources: {}
@@ -434,6 +528,29 @@ signal:
     ##
     tls: []
 
+  ## @section signal.gateway Gateway API GRPCRoute for signal service
+  ##
+  gateway:
+    ## @param signal.gateway.enabled Enable or disable Gateway API GRPCRoute for signal.
+    ##
+    enabled: false
+
+    ## @param signal.gateway.annotations Annotations for the GRPCRoute resource.
+    ##
+    annotations: {}
+
+    ## @param signal.gateway.parentRefs Parent Gateway references for the GRPCRoute.
+    ##
+    parentRefs: []
+    # - name: my-gateway
+    #   namespace: gateway-namespace
+    #   sectionName: https
+
+    ## @param signal.gateway.hostnames Hostnames for the GRPCRoute.
+    ##
+    hostnames: []
+    # - signal.netbird.example.com
+
   ## @
 
   ## param signal.resources Resource requests and limits for the signal pod.
@@ -627,6 +744,29 @@ relay:
     ##
     tls: []
 
+  ## @section relay.gateway Gateway API HTTPRoute for relay service
+  ##
+  gateway:
+    ## @param relay.gateway.enabled Enable or disable Gateway API HTTPRoute for relay.
+    ##
+    enabled: false
+
+    ## @param relay.gateway.annotations Annotations for the HTTPRoute resource.
+    ##
+    annotations: {}
+
+    ## @param relay.gateway.parentRefs Parent Gateway references for the HTTPRoute.
+    ##
+    parentRefs: []
+    # - name: my-gateway
+    #   namespace: gateway-namespace
+    #   sectionName: https
+
+    ## @param relay.gateway.hostnames Hostnames for the HTTPRoute.
+    ##
+    hostnames: []
+    # - relay.netbird.example.com
+
   ## @param relay.resources Resource requests and limits for the relay pod.
   ##
   resources: {}
@@ -789,6 +929,29 @@ dashboard:
     #  - secretName: chart-example-tls
     #    hosts:
     #      - chart-example.local
+
+  ## @section dashboard.gateway Gateway API HTTPRoute for dashboard service
+  ##
+  gateway:
+    ## @param dashboard.gateway.enabled Enable or disable Gateway API HTTPRoute for dashboard.
+    ##
+    enabled: false
+
+    ## @param dashboard.gateway.annotations Annotations for the HTTPRoute resource.
+    ##
+    annotations: {}
+
+    ## @param dashboard.gateway.parentRefs Parent Gateway references for the HTTPRoute.
+    ##
+    parentRefs: []
+    # - name: my-gateway
+    #   namespace: gateway-namespace
+    #   sectionName: https
+
+    ## @param dashboard.gateway.hostnames Hostnames for the HTTPRoute.
+    ##
+    hostnames: []
+    # - dashboard.netbird.example.com
 
   ## @param dashboard.resources
   resources: {}

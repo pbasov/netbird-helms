@@ -1,0 +1,38 @@
+{{- if .Values.dashboard.enabled -}}
+{{- if .Values.dashboard.gateway.enabled -}}
+{{- $fullName := printf "%s-dashboard" (include "netbird.fullname" .) -}}
+{{- $svcPort := .Values.dashboard.service.port -}}
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: {{ $fullName }}
+  namespace: {{ include "netbird.namespace" . }}
+  labels:
+    {{- include "netbird.dashboard.labels" . | nindent 4 }}
+  {{- with .Values.dashboard.gateway.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  parentRefs:
+    {{- range .Values.dashboard.gateway.parentRefs }}
+    - name: {{ .name }}
+      {{- if .namespace }}
+      namespace: {{ .namespace }}
+      {{- end }}
+      {{- if .sectionName }}
+      sectionName: {{ .sectionName }}
+      {{- end }}
+    {{- end }}
+  {{- if .Values.dashboard.gateway.hostnames }}
+  hostnames:
+    {{- range .Values.dashboard.gateway.hostnames }}
+    - {{ . | quote }}
+    {{- end }}
+  {{- end }}
+  rules:
+    - backendRefs:
+        - name: {{ $fullName }}
+          port: {{ $svcPort }}
+{{- end }}
+{{- end }}

@@ -1,0 +1,140 @@
+# Example: Gateway API configuration for NetBird Helm Chart
+#
+# This example demonstrates two deployment scenarios:
+# 1. Standalone Gateway - Creates a dedicated Gateway for NetBird (gateway.enabled=true)
+# 2. Shared Gateway - Routes attach to an existing Gateway (gateway.enabled=false)
+#
+# Uncomment the appropriate sections based on your deployment scenario.
+
+# ============================================================================
+# SCENARIO 1: Standalone Gateway
+# ============================================================================
+# Use this when you want a dedicated Gateway for NetBird.
+# The chart will create a Gateway resource that all routes will attach to.
+
+gateway:
+  enabled: true
+  # name: ""  # Defaults to release fullname
+  gatewayClassName: cilium  # Change to your GatewayClass: nginx, envoy-gateway, etc.
+  annotations: {}
+  labels: {}
+  listeners:
+    - name: https
+      port: 443
+      protocol: HTTPS
+      hostname: "*.netbird.example.com"
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: netbird-tls
+            # namespace: cert-manager  # If the certificate is in another namespace
+      allowedRoutes:
+        namespaces:
+          from: Same
+
+# ============================================================================
+# SCENARIO 2: Shared Gateway (Recommended for multi-tenant clusters)
+# ============================================================================
+# Use this when you have an existing Gateway managed by your platform team.
+# Keep gateway.enabled=false and configure parentRefs to point to your Gateway.
+#
+# gateway:
+#   enabled: false
+#
+# Then in each component below, use:
+#   parentRefs:
+#     - name: shared-gateway
+#       namespace: gateway-system
+#       sectionName: https
+
+# ============================================================================
+# Management Component - REST API (HTTPRoute)
+# ============================================================================
+management:
+  gateway:
+    enabled: true
+    annotations: {}
+    parentRefs:
+      # For Scenario 1 (standalone): use the chart-created Gateway name
+      - name: RELEASE-NAME-netbird  # Replace RELEASE-NAME with your helm release name
+      # For Scenario 2 (shared): point to your existing Gateway
+      # - name: shared-gateway
+      #   namespace: gateway-system
+      #   sectionName: https
+    hostnames:
+      - api.netbird.example.com
+
+  # Management Component - gRPC API (GRPCRoute)
+  gatewayGrpc:
+    enabled: true
+    annotations: {}
+    parentRefs:
+      - name: RELEASE-NAME-netbird  # Replace RELEASE-NAME with your helm release name
+    hostnames:
+      - api.netbird.example.com
+
+# ============================================================================
+# Signal Component (GRPCRoute)
+# ============================================================================
+signal:
+  gateway:
+    enabled: true
+    annotations: {}
+    parentRefs:
+      - name: RELEASE-NAME-netbird  # Replace RELEASE-NAME with your helm release name
+    hostnames:
+      - signal.netbird.example.com
+
+# ============================================================================
+# Relay Component (HTTPRoute)
+# ============================================================================
+relay:
+  gateway:
+    enabled: true
+    annotations: {}
+    parentRefs:
+      - name: RELEASE-NAME-netbird  # Replace RELEASE-NAME with your helm release name
+    hostnames:
+      - relay.netbird.example.com
+
+# ============================================================================
+# Dashboard Component (HTTPRoute)
+# ============================================================================
+dashboard:
+  gateway:
+    enabled: true
+    annotations: {}
+    parentRefs:
+      - name: RELEASE-NAME-netbird  # Replace RELEASE-NAME with your helm release name
+    hostnames:
+      - dashboard.netbird.example.com
+
+# ============================================================================
+# Additional Notes
+# ============================================================================
+#
+# Gateway API Requirements:
+# - Kubernetes 1.24+ with Gateway API CRDs installed
+# - A compatible Gateway controller (Cilium, Envoy Gateway, nginx-gateway-fabric, etc.)
+#
+# TLS Certificates:
+# - For Scenario 1, create a TLS secret named 'netbird-tls' in the release namespace
+# - You can use cert-manager with a Certificate resource to automate this
+#
+# Example cert-manager Certificate:
+#
+# apiVersion: cert-manager.io/v1
+# kind: Certificate
+# metadata:
+#   name: netbird-tls
+# spec:
+#   secretName: netbird-tls
+#   dnsNames:
+#     - "*.netbird.example.com"
+#   issuerRef:
+#     name: letsencrypt-prod
+#     kind: ClusterIssuer
+#
+# Multiple Gateways:
+# - You can reference different Gateways for different services
+# - Use sectionName to target specific listeners on a Gateway
